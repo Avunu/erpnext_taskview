@@ -29,6 +29,7 @@
 	},
 	"ignorePatterns": [
 		"erpnext_taskview/public/dist/**",
+		".venv/**",
 		".frappe-nix/**",
 		".dev-dist/**",
 		"nix/**",
