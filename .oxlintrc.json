@@ -29,9 +29,9 @@
 	},
 	"ignorePatterns": [
 		"erpnext_taskview/public/dist/**",
-		".venv/**",
 		".frappe-nix/**",
 		".dev-dist/**",
+		".venv/**",
 		"nix/**",
 		"docs-site/**",
 		"types/doctypes.d.ts"
