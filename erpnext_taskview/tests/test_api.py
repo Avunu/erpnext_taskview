@@ -93,6 +93,34 @@ class TestGet(IntegrationTestCase):
 		}
 		self.assertEqual(self.names(with_status, "tasks"), [self.done])
 
+	def test_task_filter_keeps_the_parents_of_a_match(self):
+		project = make_project()  # its own, as the test closes a task
+		phase = make_task(project, is_group=1)
+		area = make_task(project, parent=phase, is_group=1)
+		hosting = make_task(project, parent=area)
+		sibling = make_task(project, parent=area)
+		frappe.db.set_value("Task", hosting, "subject", "Hosting")
+
+		def tasks_for(*filters: list) -> list[str]:
+			params = {"doctype": "Task", "filters": [["Task", "project", "=", project], *filters]}
+			return self.names(params, "tasks")
+
+		search = ["Task", "subject", "like", "%hosting%"]
+
+		# The match comes with every task above it, none of which match the search
+		# themselves, and without the tasks beside it.
+		self.assertCountEqual(tasks_for(search), [phase, area, hosting])
+		self.assertCountEqual(tasks_for(), [phase, area, hosting, sibling])
+
+		# Parents show even when closed or excluded by another filter.
+		frappe.db.set_value("Task", phase, "status", "Completed")
+		self.assertCountEqual(tasks_for(search), [phase, area, hosting])
+		self.assertCountEqual(tasks_for(search, ["Task", "status", "=", "Open"]), [phase, area, hosting])
+
+		# A project filter alone brings no parents.
+		self.assertCountEqual(tasks_for(), [area, hosting, sibling])
+		self.assertCountEqual(tasks_for(["Task", "subject", "like", "%nothing like this%"]), [])
+
 	def test_sorting(self):
 		desc = self.names({"doctype": "Project", "sort_by": "creation", "sort_order": "desc"})
 		self.assertLess(desc.index(self.other), desc.index(self.project))
