@@ -71,6 +71,7 @@ from frappe.utils.data import (
 	getdate,
 )
 from pypika.enums import Order
+from pypika.terms import Criterion
 
 from .budget import compute_budgets
 from .custom.timesheet_detail import TimesheetDetail
@@ -149,28 +150,27 @@ def _parse_sort(form_params: _dict) -> tuple[str, Order]:
 	return "idx", Order.asc
 
 
-def _apply_filter(query: Any, table: Table, filter_tuple: list) -> Any:
-	"""Apply a single Frappe filter tuple to a PyPika query.
+def _filter_criterion(table: Table, filter_tuple: list) -> Criterion:
+	"""Translate a single Frappe filter tuple into a PyPika criterion.
 
 	Frappe list-view filters arrive as four-element tuples::
 
 	[doctype, fieldname, operator, value]
 
 	This function translates the operator string into the corresponding
-	PyPika criterion and appends it to the query's ``WHERE`` clause.
+	PyPika criterion.
 
 	Supported operators: ``=``, ``!=``, ``like``, ``not like``, ``in``,
 	``not in``, ``>``, ``<``, ``>=``, ``<=``, ``between``, ``is``
 	(set / not set).
 
 	Args:
-		query: The in-progress PyPika query builder.
 		table: The PyPika table reference to resolve field names against.
 		filter_tuple: A ``[doctype, field, op, value]`` list from the
 			Frappe report-view params.
 
 	Returns:
-		The query with the additional ``WHERE`` clause appended.
+		The criterion for the filter.
 
 	Raises:
 		frappe.ValidationError: If the operator is unsupported.
@@ -180,35 +180,80 @@ def _apply_filter(query: Any, table: Table, filter_tuple: list) -> Any:
 
 	match operator.lower().strip():
 		case "=":
-			return query.where(field == value)
+			return field == value
 		case "!=":
-			return query.where(field != value)
+			return field != value
 		case "like":
-			return query.where(field.like(value))
+			return field.like(value)
 		case "not like":
-			return query.where(field.not_like(value))
+			return field.not_like(value)
 		case "in":
-			return query.where(field.isin(value if isinstance(value, (list, tuple, set)) else [value]))
+			return field.isin(value if isinstance(value, (list, tuple, set)) else [value])
 		case "not in":
-			return query.where(field.notin(value if isinstance(value, (list, tuple, set)) else [value]))
+			return field.notin(value if isinstance(value, (list, tuple, set)) else [value])
 		case ">":
-			return query.where(field > value)
+			return field > value
 		case "<":
-			return query.where(field < value)
+			return field < value
 		case ">=":
-			return query.where(field >= value)
+			return field >= value
 		case "<=":
-			return query.where(field <= value)
+			return field <= value
 		case "between":
-			return query.where(field.between(value[0], value[1]))
+			return field.between(value[0], value[1])
 		case "is":
 			if value and str(value).lower() == "set":
-				return query.where(field.isnotnull())
-			return query.where(field.isnull())
+				return field.isnotnull()
+			return field.isnull()
 		case _:
 			frappe.throw(f"Unsupported filter operator: {operator}")
+			raise AssertionError  # frappe.throw always raises
 
-	return query
+
+def _apply_filter(query: Any, table: Table, filter_tuple: list) -> Any:
+	"""Append a single Frappe filter tuple to a PyPika query's ``WHERE`` clause.
+
+	See :func:`_filter_criterion` for the supported operators.
+	"""
+	return query.where(_filter_criterion(table, filter_tuple))
+
+
+def _task_ancestors(Tasks: Table, project_names: list[str], matching: Criterion) -> list[str]:
+	"""Names of the tasks above the ``matching`` ones that do not match themselves.
+
+	The tree is assembled from ``parent_task`` links, and a task whose parent is
+	missing from the response has nowhere to attach and is dropped.  Filtering
+	tasks (by subject, say) therefore has to bring along the chain of parents
+	of every match, or nested matches never show.
+
+	Args:
+		Tasks: The ``Task`` table.
+		project_names: The projects in the response; only their tasks are searched.
+		matching: The criterion the matched tasks satisfy.
+
+	Returns:
+		The ancestors' names, every level up to the root tasks.
+	"""
+	if not project_names:
+		return []
+
+	matched = (
+		frappe.qb.from_(Tasks)
+		.select(Tasks.name, Tasks.parent_task)
+		.where(Tasks.docstatus == 0)
+		.where(Tasks.project.isin(project_names))
+		.where(matching)
+	).run(as_dict=True)
+
+	known = {r["name"] for r in matched}  # an ancestor that matches on its own needs no fetching
+	ancestors: list[str] = []
+	frontier = {r["parent_task"] for r in matched if r["parent_task"]} - known
+	while frontier:
+		ancestors.extend(frontier)
+		known |= frontier
+		above = frappe.qb.from_(Tasks).select(Tasks.parent_task).where(Tasks.name.isin(list(frontier)))
+		frontier = {r["parent_task"] for r in above.run(as_dict=True) if r["parent_task"]} - known
+	return ancestors
 
 
 # ─────────────────────────────────────────────────────────────
@@ -351,17 +396,25 @@ def _snapshot(form_params: str | dict | None = None) -> dict[str, Any]:
 	# manual-order anchor in _write_interleaved_idx matches what the user saw.
 	tq = tq.orderby(Tasks.creation, order=Order.asc)
 
-	if form_params.doctype == "Task" and form_params.filters:
-		for f in form_params.filters:
-			tq = _apply_filter(tq, Tasks, f)
+	task_filters = (form_params.filters or []) if form_params.doctype == "Task" else []
+	criteria = [_filter_criterion(Tasks, f) for f in task_filters]
 
 	# Hide closed tasks unless the user explicitly filters by status
-	has_status_filter = form_params.doctype == "Task" and any(
-		(f[1] if isinstance(f, (list, tuple)) else f.get("fieldname", "")) == "status"
-		for f in (form_params.filters or [])
+	has_status_filter = any(
+		(f[1] if isinstance(f, (list, tuple)) else f.get("fieldname", "")) == "status" for f in task_filters
 	)
 	if not has_status_filter:
-		tq = tq.where(Tasks.status.notin(["Completed", "Cancelled"]))
+		criteria.append(Tasks.status.notin(["Completed", "Cancelled"]))
+	matching = Criterion.all(criteria)
+
+	# A filtered task is shown under its parents, which need not match the filter
+	# themselves (a subject search finds "Hosting", not the phases above it).  A
+	# project filter takes whole projects, parents included, so it needs no help.
+	if any(f[1] != "project" for f in task_filters) and (
+		ancestors := _task_ancestors(Tasks, project_names, matching)
+	):
+		matching |= Tasks.name.isin(ancestors)
+	tq = tq.where(matching)
 
 	tasks = [TaskDoc(**r) for r in tq.run(as_dict=True)]
 
