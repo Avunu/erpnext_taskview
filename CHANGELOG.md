@@ -1,5 +1,17 @@
 # Changelog
 
+## [16.3.0](https://github.com/Avunu/erpnext_taskview/compare/v16.2.0...v16.3.0) (2026-12-08)
+
+
+### Features
+
+* set the start and a duration in hours and minutes when logging time ([#152](https://github.com/Avunu/erpnext_taskview/issues/152)) ([d6dd8b7](https://github.com/Avunu/erpnext_taskview/commit/d6dd8b7188f79e4adb988264d3df726eb9704c7c))
+
+
+### Bug Fixes
+
+* keep the parents of a filtered task in the tree ([#174](https://github.com/Avunu/erpnext_taskview/issues/174)) ([2786d3c](https://github.com/Avunu/erpnext_taskview/commit/2786d3cad944c5866552f86dbd66c56c775d2ea9))
+
 ## [16.2.0](https://github.com/Avunu/erpnext_taskview/compare/v16.1.0...v16.2.0) (2026-11-21)
 
 
