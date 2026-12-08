@@ -325,8 +325,9 @@ class TestRequestContract(IntegrationTestCase):
 	def test_every_endpoint_is_classified(self):
 		self.assertEqual(set(self.endpoints), self.MUTATING | self.READS)
 		for name in self.MUTATING:
+			# Frappe stores the methods as a tuple (a list on older releases), so compare as one.
 			self.assertEqual(
-				frappe.allowed_http_methods_for_whitelisted_func[self.endpoints[name]], ["POST"], name
+				tuple(frappe.allowed_http_methods_for_whitelisted_func[self.endpoints[name]]), ("POST",), name
 			)
 
 	def test_mutating_endpoints_refuse_get(self):
