@@ -10,36 +10,36 @@ This page is for people changing the app. [How it works](architecture.md) explai
 
 ## Set up
 
-You need a bench with Frappe v16 and ERPNext, plus Node 24 or newer and yarn. Work in the app's folder inside the bench, because the build writes into the bench's `sites/assets`:
+You need a bench with Frappe v16 and ERPNext, plus Node 24 or newer and pnpm (`corepack enable` installs the pnpm version named in `package.json`). Work in the app's folder inside the bench, because the build writes into the bench's `sites/assets`:
 
 ```bash
 cd apps/erpnext_taskview
-yarn install
-yarn build
+pnpm install
+pnpm run build
 ```
 
-`yarn build` builds the desk bundles and the portal, then runs `scripts/vite-register.mjs`, which registers the bundles in the bench's `sites/assets/assets.json`. It finds the bench from the app folder (`apps/erpnext_taskview`) or `$FRAPPE_BENCH_ROOT`, and skips itself outside one. The first `bench build` of the app installs the dependencies and runs the same command: see [Install and upgrade](../install.md#install).
+`pnpm run build` builds the desk bundles and the portal, then runs `scripts/vite-register.mjs`, which registers the bundles in the bench's `sites/assets/assets.json`. It finds the bench from the app folder (`apps/erpnext_taskview`) or `$FRAPPE_BENCH_ROOT`, and skips itself outside one. The first `bench build` of the app installs the dependencies and runs the same command: see [Install and upgrade](../install.md#install).
 
 ## Commands
 
 Run these from the app folder.
 
-| Command                            | What it does                                                                    |
-| ---------------------------------- | ------------------------------------------------------------------------------- |
-| `yarn build`                       | Builds the desk bundles and the portal, then updates `sites/assets/assets.json` |
-| `yarn dev`                         | Rebuilds the Task View bundle whenever a file changes                           |
-| `yarn dev:dock`                    | Rebuilds the timer dock bundle whenever a file changes                          |
-| `yarn dev:portal`                  | Runs the portal on the Vite dev server, proxied to the bench                    |
-| `yarn build:taskview`              | Builds the Task View bundle only                                                |
-| `yarn build:timerdock`             | Builds the timer dock bundle only                                               |
-| `yarn build:portal`                | Builds the portal only                                                          |
-| `yarn typecheck`                   | Type-checks the desk code and the portal code                                   |
-| `yarn lint`, `yarn lint:fix`       | Runs oxlint on `erpnext_taskview/public/js` and `portal/src`                    |
-| `yarn format`, `yarn format:check` | Runs oxfmt on the same two folders                                              |
+| Command                                    | What it does                                                                    |
+| ------------------------------------------ | ------------------------------------------------------------------------------- |
+| `pnpm run build`                           | Builds the desk bundles and the portal, then updates `sites/assets/assets.json` |
+| `pnpm run dev`                             | Rebuilds the Task View bundle whenever a file changes                           |
+| `pnpm run dev:dock`                        | Rebuilds the timer dock bundle whenever a file changes                          |
+| `pnpm run dev:portal`                      | Runs the portal on the Vite dev server, proxied to the bench                    |
+| `pnpm run build:taskview`                  | Builds the Task View bundle only                                                |
+| `pnpm run build:timerdock`                 | Builds the timer dock bundle only                                               |
+| `pnpm run build:portal`                    | Builds the portal only                                                          |
+| `pnpm run typecheck`                       | Type-checks the desk code and the portal code                                   |
+| `pnpm run lint`, `pnpm run lint:fix`       | Runs oxlint on `erpnext_taskview/public/js` and `portal/src`                    |
+| `pnpm run format`, `pnpm run format:check` | Runs oxfmt on the same two folders                                              |
 
 The Python tests are run with `bench`: see [Tests](#tests).
 
-`yarn dev:portal` finds the bench by walking up from the app folder to a folder that holds `sites` and `apps`, reads the web server port from `sites/common_site_config.json` (8000 when there is none), and serves the portal on the matching Vite port: 8080 for web port 8000, 8081 for 8001, and so on. It proxies `/api`, `/app`, `/assets` and the other Frappe routes to the bench. Under the dev server it takes its boot data from `erpnext_taskview.www.projects.get_context_for_dev` instead of the Jinja page, and that method answers only on a site in developer mode.
+`pnpm run dev:portal` finds the bench by walking up from the app folder to a folder that holds `sites` and `apps`, reads the web server port from `sites/common_site_config.json` (8000 when there is none), and serves the portal on the matching Vite port: 8080 for web port 8000, 8081 for 8001, and so on. It proxies `/api`, `/app`, `/assets` and the other Frappe routes to the bench. Under the dev server it takes its boot data from `erpnext_taskview.www.projects.get_context_for_dev` instead of the Jinja page, and that method answers only on a site in developer mode.
 
 ## Where things live
 
@@ -70,7 +70,7 @@ scripts/vite-register.mjs           registers the Vite bundles in sites/assets/a
 
 ## How the build fits together
 
-- **Desk bundles.** `vite.config.ts` builds two IIFE bundles from `erpnext_taskview/public/js`: `taskview.entry.ts` and `timerdock.entry.ts`. The sources are not named `*.bundle.*`, so Frappe's esbuild leaves them to Vite. Frappe is declared external, because the desk provides it as a global. Both write into `erpnext_taskview/public/dist` one after the other, so neither empties the folder. `scripts/vite-register.mjs`, which frappe-nix manages, then reads the Vite manifests and writes the `taskview.bundle.js`, `taskview.bundle.css`, `timerdock.bundle.js` and `timerdock.bundle.css` keys that `hooks.py` lists in `app_include_js` and `app_include_css` into the bench's `sites/assets/assets.json`. Outside a bench it skips itself, so `yarn build` works in a bare checkout.
+- **Desk bundles.** `vite.config.ts` builds two IIFE bundles from `erpnext_taskview/public/js`: `taskview.entry.ts` and `timerdock.entry.ts`. The sources are not named `*.bundle.*`, so Frappe's esbuild leaves them to Vite. Frappe is declared external, because the desk provides it as a global. Both write into `erpnext_taskview/public/dist` one after the other, so neither empties the folder. `scripts/vite-register.mjs`, which frappe-nix manages, then reads the Vite manifests and writes the `taskview.bundle.js`, `taskview.bundle.css`, `timerdock.bundle.js` and `timerdock.bundle.css` keys that `hooks.py` lists in `app_include_js` and `app_include_css` into the bench's `sites/assets/assets.json`. Outside a bench it skips itself, so `pnpm run build` works in a bare checkout.
 - **Portal.** `vite.portal.config.ts` builds `portal/` into `erpnext_taskview/public/portal/` and copies its `index.html` to `erpnext_taskview/www/projects.html`. Frappe renders that file as a Jinja template with the context from `www/projects.py`, and frappe-ui's build plugin turns every key of `context.boot` into a `window` global. Both outputs are generated and git-ignored. Do not name portal files `*.bundle.*`: Frappe's esbuild compiles every such file under `public/` on its own.
 - **Two TypeScript versions.** The app's `typescript` is the native TypeScript 7 build, which has no JavaScript API. `vue-tsc` and Vue's single-file-component compiler need one, so `typescript5` is an alias of TypeScript 5. `scripts/vue-tsc.cjs` runs `vue-tsc` against it, and `vite.portal.config.ts` registers it with the SFC compiler, which frappe-ui's components need to resolve their prop types.
 - **Frappe's types.** The desk code is checked against [frappe-types](https://github.com/Avunu/frappe-types) (`tsconfig.json` extends its strict preset and loads its `frappe` global). What the app hangs on frappe's namespaces (`frappe.views.TasksView`, `frappe.views.TaskViewSelect`, `frappe.ui.TaskViewSortSelector`) is declared in `types/erpnext_taskview.augment.d.ts`, together with the Task View's view mode (`FrappeViewModes`). The portal imports `FrappeResponse` from frappe-types for the `/api/method` envelope.
@@ -105,14 +105,14 @@ bench --site <TEST_SITE> run-tests --module erpnext_taskview.tests.test_budget
 
 In the frappe-nix dev shell, `frappe-test --reuse-site` runs the same tests with coverage of the app alone (the floor is `fail_under` in `pyproject.toml`), checks that every whitelisted method and hook ran, and that the controller extensions compose with other apps'.
 
-There are no JavaScript unit tests. `yarn typecheck`, `yarn lint` and `yarn format:check` are the front-end gates.
+There are no JavaScript unit tests. `pnpm run typecheck`, `pnpm run lint` and `pnpm run format:check` are the front-end gates.
 
 ## Continuous integration
 
 `.github/workflows/ci.yml` is managed by frappe-nix (`frappe-init --sync` writes it) and runs the shared quality gates on every pull request, every push to `main` and once a day. Each gate is a check named `ci / <gate>`:
 
 - `ci / lint`: the pre-commit hooks below, run with prek.
-- `ci / typecheck`: `yarn typecheck`.
+- `ci / typecheck`: `pnpm run typecheck`.
 - `ci / test`: the Python tests with coverage (`frappe-test`), and `ty`.
 - `ci / marketplace`: the registry checks of `frappe-listing check` on `marketplace/listing.toml`, `hooks.py` and the logo.
 
@@ -124,7 +124,7 @@ Dependabot updates the dependencies in groups. `deps.yml` relocks and syncs afte
 
 `release.yml` runs [release-please](https://github.com/googleapis/release-please) on every push to `main` and once a day. It keeps a release pull request open that bumps the version in `package.json` and `erpnext_taskview/__init__.py` and writes `CHANGELOG.md` from the conventional commits since the last release. Merging that pull request tags the release (`v` and the version, for example `v0.1.0`), publishes it on the [releases page](https://github.com/Avunu/erpnext_taskview/releases) and moves the `version-16` branch, the one the [install command](../install.md#install) names, forward to it. No release has been made yet: the manifest is at `0.0.1`.
 
-Commit subjects decide the next version, so write them as conventional commits (`feat:`, `fix:`, `docs:`, `chore:`). `chore: bump` pull requests from Dependabot change `package.json`, `yarn.lock` and the lock files only.
+Commit subjects decide the next version, so write them as conventional commits (`feat:`, `fix:`, `docs:`, `chore:`). `chore: bump` pull requests from Dependabot change `package.json`, `pnpm-lock.yaml` and the lock files only.
 
 A database change ships as a custom field or property setting in `custom/*.json`, which every `bench migrate` syncs, or as a patch in `patches.txt`, which runs once. See [Upgrade](../install.md#upgrade).
 
