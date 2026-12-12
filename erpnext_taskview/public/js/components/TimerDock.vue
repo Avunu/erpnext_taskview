@@ -8,7 +8,9 @@
 		<div class="timer-dock__handle" @pointerdown="startDrag">
 			<span class="timer-dock__title"> <Timer :size="14" /> Timers ({{ timerCount }}) </span>
 			<span v-if="collapsed && runningTimer" class="timer-dock__running-info">
-				<span class="timer-dock__running-task">{{ runningTimer.task_subject || runningTimer.task }}</span>
+				<span class="timer-dock__running-task">{{
+					runningTimer.task_subject || runningTimer.task || runningTimer.project_name
+				}}</span>
 				<span class="timer-dock__running-time">{{ runningElapsed }}</span>
 			</span>
 			<button class="timer-dock__toggle" @click.stop="collapsed = !collapsed">

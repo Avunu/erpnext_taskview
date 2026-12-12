@@ -17,6 +17,7 @@ from frappe.utils import now_datetime
 
 from erpnext_taskview.erpnext_taskview import api
 from erpnext_taskview.erpnext_taskview.budget import get_budget_summary
+from erpnext_taskview.erpnext_taskview.models import ActiveTimerDoc
 
 from .fixtures import COMPANY, get_task, insert, log_time, make_customer, make_project, make_task, start_timer
 
@@ -396,6 +397,32 @@ class TestTimers(IntegrationTestCase):
 		self.assertEqual(stopped.to_time, stopped.from_time + timedelta(hours=1.5))
 		self.assertEqual(frappe.db.get_value("Timesheet Detail", timer, "task"), other)
 		self.assertEqual(result["alert"], "Logged 1.50 hrs")
+
+	def test_timer_without_a_task(self):
+		# The desk's Timesheet form starts a timer with a project and no task; the endpoint must still list it.
+		timer = start_timer(self.project, None)
+		row = next(t for t in api.get_active_timers()["timers"] if t["parent"] == timer.name)
+		self.assertIsNone(row["task"])
+		self.assertIsNone(row["task_subject"])
+		self.assertEqual(row["project"], self.project)
+		self.assertEqual(row["project_name"], frappe.db.get_value("Project", self.project, "project_name"))
+
+	def test_timer_model_accepts_missing_values(self):
+		row = ActiveTimerDoc.model_validate(
+			{
+				"name": "TD-1",
+				"parent": "TS-1",
+				"project": None,
+				"task": None,
+				"project_name": None,
+				"hours": None,
+				"paused": None,
+				"paused_time_in_seconds": None,
+				"description": None,
+			}
+		)
+		self.assertEqual((row.project, row.task, row.project_name), (None, None, ""))
+		self.assertEqual((row.hours, row.paused, row.paused_time_in_seconds, row.description), (0, 0, 0, ""))
 
 	def test_a_failed_request_keeps_none_of_its_writes(self):
 		task = make_task(self.project)

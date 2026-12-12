@@ -10,7 +10,7 @@
 		<div class="timer-widget__header" @click="toggleExpanded">
 			<div class="timer-widget__info">
 				<span class="timer-widget__project">{{ projectLabel }}</span>
-				<span class="timer-widget__task">{{ timer.task_subject || timer.task }}</span>
+				<span class="timer-widget__task">{{ timer.task_subject || timer.task || timer.project_name }}</span>
 			</div>
 			<div class="timer-widget__time">
 				{{ elapsedDisplay }}
@@ -92,7 +92,7 @@ export default defineComponent({
 	computed: {
 		/** Project label with customer prefix. */
 		projectLabel(): string {
-			const name = this.timer.project_name || this.timer.project;
+			const name = this.timer.project_name || this.timer.project || "";
 			if (this.timer.customer) {
 				return `${this.timer.customer} · ${name}`;
 			}
@@ -208,10 +208,10 @@ export default defineComponent({
 				),
 				startTime: this.timer.from_time,
 				currentDesc,
-				taskName: this.timer.task,
-				taskSubject: this.timer.task_subject || this.timer.task,
-				project: this.timer.project,
-				projectName: this.timer.project_name || this.timer.project,
+				taskName: this.timer.task ?? "",
+				taskSubject: this.timer.task_subject || this.timer.task || "",
+				project: this.timer.project ?? "",
+				projectName: this.timer.project_name || this.timer.project || "",
 				customer: this.timer.customer,
 				onSubmit: async (logged) => {
 					const result = await sendTimerAction({

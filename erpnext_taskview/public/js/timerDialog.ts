@@ -249,7 +249,8 @@ export function showStopTimerDialog(options: StopTimerDialogOptions): void {
 				fieldtype: "Link",
 				options: "Task",
 				default: taskName,
-				get_query: () => ({ filters: { project } }),
+				// A timer with no project lists every task, not none.
+				get_query: () => (project ? { filters: { project } } : {}),
 			},
 			{
 				label: "Activity Type",

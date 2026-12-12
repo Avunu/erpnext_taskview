@@ -118,7 +118,7 @@ def log_time(
 	return ts
 
 
-def start_timer(project: str, task: str, *, elapsed: timedelta = timedelta(hours=1)) -> Timesheet:
+def start_timer(project: str, task: str | None, *, elapsed: timedelta = timedelta(hours=1)) -> Timesheet:
 	"""A running TaskView timer: open row (no ``to_time``) started ``elapsed`` ago."""
 	started = now_datetime() - elapsed
 	ts = frappe.get_doc(

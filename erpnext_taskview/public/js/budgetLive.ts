@@ -45,7 +45,7 @@ export const liveExtraByNode = computed(() => {
 		const hrs = calcElapsedHrs(t.paused_time_in_seconds, t.paused, t.start_time);
 		if (!hrs) continue;
 		const seen = new Set<string>();
-		let key: string | undefined = t.task;
+		let key: string | undefined = t.task ?? undefined;
 		while (key && !seen.has(key)) {
 			seen.add(key);
 			add(key, hrs);

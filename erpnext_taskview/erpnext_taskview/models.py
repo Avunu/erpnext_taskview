@@ -270,10 +270,11 @@ class ActiveTimerDoc(BaseModel):
 	Attributes:
 		name: Frappe row name of the Timesheet Detail.
 		parent: Parent Timesheet document name.
-		project: Project document name.
-		task: Task document name.
+		project: Project document name, or ``None`` if the timer has no project.
+		task: Task document name, or ``None`` if the timer has no task. The desk's
+			Timesheet form can start a timer without one.
 		task_subject: Human-readable task title for display.
-		project_name: Human-readable project title for display.
+		project_name: Human-readable project title for display, ``""`` without a project.
 		from_time: Timer start time.
 		to_time: Timer end time (always ``None`` for active timers).
 		hours: Elapsed hours so far.
@@ -285,8 +286,8 @@ class ActiveTimerDoc(BaseModel):
 
 	name: str
 	parent: str
-	project: str
-	task: str
+	project: str | None = None
+	task: str | None = None
 	task_subject: str | None = None
 	project_name: str = ""
 	customer: str | None = None
@@ -298,11 +299,17 @@ class ActiveTimerDoc(BaseModel):
 	paused_time_in_seconds: int = 0
 	description: str = ""
 
-	@field_validator("description", mode="before")
+	@field_validator("description", "project_name", mode="before")
 	@classmethod
-	def empty_description(cls, v: str | None) -> str:
-		"""A timer started outside TaskView (in the desk) can have no description."""
+	def empty_text(cls, v: str | None) -> str:
+		"""A desk timer can have no description; a timer without a project has no project name."""
 		return v or ""
+
+	@field_validator("hours", "paused", "paused_time_in_seconds", mode="before")
+	@classmethod
+	def empty_number(cls, v: float | None) -> float:
+		"""A missing number counts as zero, the same as the field's default."""
+		return v or 0
 
 
 class ActiveTimersResponse(BaseModel):

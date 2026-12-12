@@ -28,9 +28,9 @@ import { callMethod, type SaveDocResponse } from "./types";
 export interface ActiveTimer {
 	name: string;
 	parent: string;
-	project: string;
-	task: string;
-	task_subject: string;
+	project: string | null;
+	task: string | null;
+	task_subject: string | null;
 	project_name: string;
 	customer: string | null;
 	from_time: string | null;
@@ -192,7 +192,8 @@ export function getRunningTimer(): ActiveTimer | null {
 export const timersByTask = computed(() => {
 	const map = new Map<string, ActiveTimer>();
 	for (const [, t] of timers.value) {
-		map.set(t.task, t);
+		// A timer with no task belongs to no row of the tree.
+		if (t.task) map.set(t.task, t);
 	}
 	return map;
 });
