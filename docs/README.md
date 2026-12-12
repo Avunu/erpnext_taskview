@@ -48,7 +48,7 @@ Customers sign in to `/projects` and see only their own projects: an overview wi
 
 - A bench with Frappe v16. The app declares `frappe >=16.0.0,<17.0.0`.
 - ERPNext on the same site. The app declares `erpnext >=16.0.0,<17.0.0` and lists ERPNext in `required_apps`. It extends ERPNext's Task, Timesheet and Timesheet Detail classes, so install ERPNext first and TaskView after it.
-- Node and yarn on the machine that builds the app. `bench build` runs the app's `yarn build`.
+- Node and pnpm on the machine that builds the app; `corepack enable` installs the pnpm version named in `package.json`. `bench build` runs the app's `pnpm run build`.
 - For timers: an Employee for each person who times work, and the two overlap settings in **Projects Settings** ticked. See [Allow overlapping time logs](install.md#allow-overlapping-time-logs).
 
 > [!NOTE]

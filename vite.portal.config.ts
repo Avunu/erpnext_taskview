@@ -9,7 +9,7 @@
  * renders as a Jinja template with `context.boot` from `www/projects.py`
  * (the jinjaBootData plugin turns every boot key into a `window` global).
  * Both outputs are build artifacts; `bench build` regenerates them by running
- * this app's `yarn build`.
+ * this app's `pnpm run build`.
  *
  * Nothing here may be named `*.bundle.*`: Frappe's esbuild compiles every
  * such file under `public/` on its own.
