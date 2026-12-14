@@ -533,10 +533,10 @@ export default defineComponent({
 				elapsedSeconds: calcElapsedSeconds(timer.paused_time_in_seconds, timer.paused, timer.start_time),
 				startTime: timer.from_time,
 				currentDesc,
-				taskName: timer.task,
-				taskSubject: timer.task_subject || timer.task,
-				project: timer.project,
-				projectName: timer.project_name || timer.project,
+				taskName: timer.task ?? "",
+				taskSubject: timer.task_subject || timer.task || "",
+				project: timer.project ?? "",
+				projectName: timer.project_name || timer.project || "",
 				customer: timer.customer,
 				onSubmit: async (logged) => {
 					const data = await saveDoc({
