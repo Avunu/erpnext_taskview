@@ -1,5 +1,14 @@
 # Changelog
 
+## [16.3.1](https://github.com/Avunu/erpnext_taskview/compare/v16.3.0...v16.3.1) (2026-12-15)
+
+
+### Bug Fixes
+
+* **deps:** bump vue-router from 5.6.1 to 5.7.0 in the production group ([#184](https://github.com/Avunu/erpnext_taskview/issues/184)) ([afbe0cc](https://github.com/Avunu/erpnext_taskview/commit/afbe0cc4e23ba96f0fe345c2444bd2fb39012403))
+* **deps:** bump vue-router from 5.7.0 to 5.7.1 in the production group ([#190](https://github.com/Avunu/erpnext_taskview/issues/190)) ([25fe39e](https://github.com/Avunu/erpnext_taskview/commit/25fe39e65cb785f097ff023ef98c5434683884b6))
+* **timers:** list open timers that have no task ([#183](https://github.com/Avunu/erpnext_taskview/issues/183)) ([66545ca](https://github.com/Avunu/erpnext_taskview/commit/66545ca1ec200b830c1fac3962dbbba17261bd23))
+
 ## [16.3.0](https://github.com/Avunu/erpnext_taskview/compare/v16.2.0...v16.3.0) (2026-12-08)
 
 
