@@ -1,0 +1,12 @@
+# The prosemirror pins from yarn's resolutions field, unchanged. pnpm 12 reads overrides
+# from this file, not from package.json.
+overrides:
+  prosemirror-keymap: ^1.2.3
+  prosemirror-model: ^1.25.12
+  prosemirror-state: ^1.4.4
+  prosemirror-transform: ^1.12.0
+  prosemirror-view: ^1.42.2
+# pnpm 12 runs a dependency's install script only when it is allowed here. vue-demi's postinstall
+# switches its entry points to the installed Vue 3, which the app needs at run time.
+allowBuilds:
+  vue-demi: true
