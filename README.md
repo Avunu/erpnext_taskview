@@ -155,7 +155,7 @@ The managed files, checks and release flow are described in the [app standards d
 
 <!-- frappe-nix:end development -->
 
-The yarn commands, the build, the source layout and the tests are described in [Develop TaskView for ERPNext](docs/development/README.md).
+The pnpm commands, the build, the source layout and the tests are described in [Develop TaskView for ERPNext](docs/development/README.md).
 
 <!-- frappe-nix:begin license -->
 
