@@ -71,7 +71,7 @@ from frappe.utils.data import (
 	getdate,
 )
 from pypika.enums import Order
-from pypika.terms import Criterion
+from pypika.terms import Case, Criterion
 
 from .budget import compute_budgets
 from .custom.timesheet_detail import TimesheetDetail
@@ -218,6 +218,34 @@ def _apply_filter(query: Any, table: Table, filter_tuple: list) -> Any:
 	return query.where(_filter_criterion(table, filter_tuple))
 
 
+_CLOSED_TASK_STATUSES = ("Completed", "Cancelled")
+
+# The two match types the list's text boxes offer: Equals and Like.
+_NAME_SEARCH_OPERATORS = frozenset({"=", "like"})
+
+
+def _split_name_search(filters: list) -> tuple[list, list]:
+	"""Split the Project list's filters into the name search and the rest.
+
+	On the Project list, Task View labels the box for the title field
+	(``project_name``) **Name** and matches it against task subjects as well
+	as project names.  An Equals or Like filter on ``project_name`` is that
+	search; any other operator stays a plain filter on the project.
+
+	Args:
+		filters: The Project list's ``[doctype, field, op, value]`` filters.
+
+	Returns:
+		The name search filters, then the other filters.
+	"""
+	name_search: list = []
+	others: list = []
+	for f in filters:
+		is_name_search = f[1] == "project_name" and str(f[2]).lower().strip() in _NAME_SEARCH_OPERATORS
+		(name_search if is_name_search else others).append(f)
+	return name_search, others
+
+
 def _task_ancestors(Tasks: Table, project_names: list[str], matching: Criterion) -> list[str]:
 	"""Names of the tasks above the ``matching`` ones that do not match themselves.
 
@@ -268,6 +296,8 @@ def _snapshot(form_params: str | dict | None = None) -> dict[str, Any]:
 
 	1. **Projects** — all non-cancelled projects, optionally filtered by
 		``get_form_params()`` when the list-view doctype is ``"Project"``.
+		There the Name box (``project_name``) also searches task subjects:
+		see :func:`_split_name_search`.
 	2. **Tasks** — all non-cancelled tasks belonging to the matched
 		projects, ordered by nested-set ``lft`` so the tree can be
 		reconstructed via a single parent-key pass.  The current user's
@@ -317,9 +347,29 @@ def _snapshot(form_params: str | dict | None = None) -> dict[str, Any]:
 	# manual-order anchor in _write_interleaved_idx matches what the user saw.
 	pq = pq.orderby(Projects.creation, order=Order.asc)
 
-	if form_params.doctype == "Project" and form_params.filters:
-		for f in form_params.filters:
-			pq = _apply_filter(pq, Projects, f)
+	project_filters = (form_params.filters or []) if form_params.doctype == "Project" else []
+	name_search, project_filters = _split_name_search(project_filters)
+	for f in project_filters:
+		pq = _apply_filter(pq, Projects, f)
+
+	# The Name box finds a project by its own name or by the subject of one of
+	# its open tasks.  Which of the two it was decides the tasks shown under it.
+	subject_match: Criterion | None = None
+	if name_search:
+		title_match = Criterion.all([_filter_criterion(Projects, f) for f in name_search])
+		subject_match = Criterion.all(
+			[_filter_criterion(Tasks, ["Task", "subject", f[2], f[3]]) for f in name_search]
+		)
+		projects_of_matching_tasks = (
+			frappe.qb.from_(Tasks)
+			.select(Tasks.project)
+			.where(Tasks.docstatus == 0)
+			.where(Tasks.status.notin(_CLOSED_TASK_STATUSES))
+			.where(subject_match)
+		)
+		pq = pq.where(title_match | Projects.name.isin(projects_of_matching_tasks)).select(
+			Case().when(title_match, 1).else_(0).as_("title_match")
+		)
 
 	if form_params.doctype == "Task" and form_params.filters:
 		for f in form_params.filters:
@@ -338,6 +388,11 @@ def _snapshot(form_params: str | dict | None = None) -> dict[str, Any]:
 
 	projects_raw = pq.run(as_dict=True)
 	project_names = [r["name"] for r in projects_raw]
+	# Without a name search every project counts as found by its name and shows whole.
+	found_by_name: list[str] = []
+	found_by_task: list[str] = []
+	for r in projects_raw:
+		(found_by_name if r.pop("title_match", 1) else found_by_task).append(r["name"])
 	projects = [ProjectDoc(**r) for r in projects_raw]
 
 	# ── Tasks ─────────────────────────────────────────────────
@@ -404,7 +459,7 @@ def _snapshot(form_params: str | dict | None = None) -> dict[str, Any]:
 		(f[1] if isinstance(f, (list, tuple)) else f.get("fieldname", "")) == "status" for f in task_filters
 	)
 	if not has_status_filter:
-		criteria.append(Tasks.status.notin(["Completed", "Cancelled"]))
+		criteria.append(Tasks.status.notin(_CLOSED_TASK_STATUSES))
 	matching = Criterion.all(criteria)
 
 	# A filtered task is shown under its parents, which need not match the filter
@@ -414,6 +469,16 @@ def _snapshot(form_params: str | dict | None = None) -> dict[str, Any]:
 		ancestors := _task_ancestors(Tasks, project_names, matching)
 	):
 		matching |= Tasks.name.isin(ancestors)
+
+	# The Name box on the Project list: a project found by its own name shows all
+	# its tasks, and one found by its tasks shows the matching ones under their
+	# parents, as a subject filter on the Task list does.
+	if subject_match is not None:
+		ancestors = _task_ancestors(Tasks, found_by_task, matching & subject_match)
+		shown = (subject_match | Tasks.project.isin(found_by_name)) if found_by_name else subject_match
+		matching &= shown
+		if ancestors:
+			matching |= Tasks.name.isin(ancestors)
 	tq = tq.where(matching)
 
 	tasks = [TaskDoc(**r) for r in tq.run(as_dict=True)]
