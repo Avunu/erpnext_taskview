@@ -1,5 +1,12 @@
 # Changelog
 
+## [16.4.0](https://github.com/Avunu/erpnext_taskview/compare/v16.3.1...v16.4.0) (2026-12-18)
+
+
+### Features
+
+* **task-view:** search tasks with the Name box on the Project list ([#195](https://github.com/Avunu/erpnext_taskview/issues/195)) ([ce8bc7b](https://github.com/Avunu/erpnext_taskview/commit/ce8bc7b52ab58a52196ec8ad70f4641c96ab6cc4))
+
 ## [16.3.1](https://github.com/Avunu/erpnext_taskview/compare/v16.3.0...v16.3.1) (2026-12-15)
 
 
