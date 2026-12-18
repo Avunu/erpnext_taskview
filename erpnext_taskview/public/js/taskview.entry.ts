@@ -128,6 +128,28 @@ class TasksView extends ListView {
 		this.mountModeSwitcher();
 	}
 
+	override setup_filter_area(): Promise<unknown> | void {
+		const result = super.setup_filter_area();
+		if (this.doctype === "Project") this.relabelNameFilter();
+		return result;
+	}
+
+	/**
+	 * On the Project list the title field's box searches task subjects as well
+	 * as project names (`_split_name_search` in api.py), so call it "Name"
+	 * rather than "Project Name".  The plain List view keeps its own label.
+	 */
+	relabelNameFilter(): void {
+		const field = this.page.fields_dict.project_name;
+		if (!field) return;
+		const label = __("Name");
+		field.df.label = label;
+		field.df.placeholder = label;
+		field.$wrapper.find("input").attr("placeholder", label);
+		// The wrapper's tooltip is already set up, and Bootstrap reads it from here.
+		field.$wrapper.attr("data-original-title", label);
+	}
+
 	override setup_sort_selector(): void {
 		if (this.hide_sort_selector || !this.$filter_section) return;
 		this.sort_selector = new TaskViewSortSelector({

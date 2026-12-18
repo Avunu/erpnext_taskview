@@ -122,6 +122,60 @@ class TestGet(IntegrationTestCase):
 		self.assertCountEqual(tasks_for(), [area, hosting, sibling])
 		self.assertCountEqual(tasks_for(["Task", "subject", "like", "%nothing like this%"]), [])
 
+	def test_name_search_on_the_project_list(self):
+		token = frappe.generate_hash(length=10)
+		customer = make_customer()
+
+		by_name = make_project()
+		frappe.db.set_value("Project", by_name, "project_name", f"Website {token}")
+		first, second = make_task(by_name), make_task(by_name)
+		make_task(by_name, status="Completed")
+
+		by_task = make_project(customer)
+		phase = make_task(by_task, is_group=1)
+		area = make_task(by_task, parent=phase, is_group=1)
+		hit = make_task(by_task, parent=area)
+		beside = make_task(by_task, parent=area)
+		other = make_task(by_task)
+		frappe.db.set_value("Task", hit, "subject", f"Renew {token}")
+
+		# A closed task finds nothing: the tree would not show it.
+		frappe.db.set_value("Task", make_task(make_project(), status="Completed"), "subject", f"Old {token}")
+
+		def search(*filters: list) -> dict[str, list[str]]:
+			"""The projects shown, each with its tasks."""
+			result = api.get(json.dumps(project_filter(*filters)))
+			shown: dict[str, list[str]] = {p["name"]: [] for p in result["projects"]}
+			for t in result["tasks"]:
+				if t["project"] in shown:
+					shown[t["project"]].append(t["name"])
+			return shown
+
+		like = ["project_name", "like", f"%{token}%"]
+		found = search(like)
+		self.assertCountEqual(found, [by_name, by_task])
+		# Found by its own name, a project shows all its open tasks.
+		self.assertCountEqual(found[by_name], [first, second])
+		# Found by a task, it shows that task under its parents, without the tasks beside it.
+		self.assertCountEqual(found[by_task], [phase, area, hit])
+
+		# Equals matches a whole name or subject.
+		found = search(["project_name", "=", f"Renew {token}"])
+		self.assertCountEqual(found, [by_task])
+		self.assertCountEqual(found[by_task], [phase, area, hit])
+
+		# The list's other filters still apply.
+		self.assertCountEqual(search(like, ["customer", "=", customer]), [by_task])
+
+		# Any other operator filters projects by their name alone.
+		found = search(["project_name", "not like", f"%{token}%"])
+		self.assertNotIn(by_name, found)
+		self.assertCountEqual(found[by_task], [phase, area, hit, beside, other])
+
+		# A closed parent still shows above a match.
+		frappe.db.set_value("Task", phase, "status", "Completed")
+		self.assertCountEqual(search(like)[by_task], [phase, area, hit])
+
 	def test_sorting(self):
 		desc = self.names({"doctype": "Project", "sort_by": "creation", "sort_order": "desc"})
 		self.assertLess(desc.index(self.other), desc.index(self.project))
