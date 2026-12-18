@@ -3,7 +3,7 @@ title: Work the task tree
 description: Open Task View, switch between All Tasks, My Tasks and Pinned, add, reorder and complete tasks in the tree, edit them in the row panel, and copy tasks as Markdown.
 nav_title: Task View
 order: 3
-updated: 2026-11-20
+updated: 2026-12-18
 ---
 
 Task View is how staff plan and work through projects in the ERPNext desk. This page covers arranging projects and tasks. Timing work is in [Timers and timesheets](timers.md) and budgets are in [Hour budgets](hour-budgets.md).
@@ -19,6 +19,13 @@ Three buttons beside the title change what the tree shows:
 - **Pinned** shows a flat list of the tasks you have pinned, across projects. See [Pinned tasks](#pinned-tasks).
 
 The list's filters and sort selector apply as in any list view. Completed and Cancelled tasks are hidden unless you filter on status. Their logged hours still count toward budgets (see [Hour budgets](hour-budgets.md#how-hours-are-counted)).
+
+On the Project list, the **Name** box searches tasks as well as projects:
+
+- A project whose own name matches shows with all its tasks.
+- A project whose name does not match shows only if one of its open tasks matches. Under it you see the matching tasks, each with the tasks above it so you can see where it lives, and nothing else.
+
+The box matches part of a name by default; switch it to **Equals** to match a whole name. The plain **List** view still calls the box **Project Name** and searches project names only.
 
 **New Project** or **New Task** (the page's main button, depending on which list you opened) starts the standard form. The list view's own sort selector calls the stored order **Manual**, and it is the default.
 

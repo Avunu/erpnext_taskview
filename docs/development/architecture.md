@@ -3,7 +3,7 @@ title: How it works
 description: "The design behind TaskView for ERPNext: how the desk tree and timers talk to the server, how budgets are computed, and how the portal checks access."
 nav_title: How it works
 order: 10
-updated: 2026-11-20
+updated: 2026-12-18
 ---
 
 This page describes the design behind the code, for developers. For commands and the build, see [Develop TaskView for ERPNext](README.md).
@@ -22,6 +22,8 @@ This page describes the design behind the code, for developers. For commands and
 ## The desk API
 
 `api.get` is the one read. It returns flat lists of projects and tasks and leaves building the tree to the browser: the lists arrive already sorted, by `idx` unless the list view says otherwise, and the browser attaches each task to its parent in one pass, which keeps that order among siblings. It hides Completed and Cancelled tasks unless the list has a status filter, applies the list's own filters, adds each task's ToDo for the current user (the pin), and merges in budgets. It also returns the current user's pinned tasks that have no project yet, which the tree skips and the Pinned view lists.
+
+On the Project list, `TasksView` relabels the box for the title field **Name**, and `_split_name_search` treats an Equals or Like filter on `project_name` as a search of task subjects too. A project found by its own name keeps all its tasks. One found only through an open task gets the matching tasks and their ancestors, the same as a subject filter on the Task list. Any other operator on `project_name` stays a plain project filter.
 
 Every mutation goes through one of a small set of endpoints, and each returns a fresh `get` response so the browser never needs a follow-up read. `save_doc` takes a JSON `SaveDocRequest` and routes on the document's `doctype`:
 
