@@ -121,6 +121,14 @@ def get_accessible_projects(user: str | None = None) -> list[str]:
 	).run(pluck=True)
 
 
+def get_website_user_home_page(user: str) -> str | None:
+	"""``get_website_user_home_page`` hook: customers, and people added to a project, land on the portal.
+	None leaves everyone else to the other apps' hooks (ERPNext's supplier portal) and Frappe's default."""
+	if user == "Guest" or is_staff(user):
+		return None
+	return "projects" if get_customer_names(user) or get_accessible_projects(user) else None
+
+
 def _deny() -> NoReturn:
 	# One message for "missing" and "not yours", so project / task names
 	# can't be probed from the portal.

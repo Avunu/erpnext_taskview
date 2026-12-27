@@ -47,15 +47,6 @@ class TestPortalSetup(IntegrationTestCase):
 
 	def setUp(self):
 		super().setUp()
-		portal = frappe.get_single("Portal Settings")
-		if not any(row.route == "/project" for row in portal.menu):
-			portal.append("menu", {"title": "Projects", "route": "/project", "reference_doctype": "Project"})
-		for row in portal.menu:
-			if row.route == "/project":
-				row.enabled = 1
-		portal.default_portal_home = ""
-		portal.save(ignore_permissions=True)
-
 		website = frappe.get_single("Website Settings")
 		website.append("route_redirects", {"source": "projects", "target": "project"})
 		website.append("route_redirects", {"source": "/old-page", "target": "/new-page"})
@@ -72,9 +63,6 @@ class TestPortalSetup(IntegrationTestCase):
 		super().tearDown()
 
 	def assert_portal_is_set_up(self) -> None:
-		portal = frappe.get_single("Portal Settings")
-		self.assertEqual(portal.default_portal_home, "/projects")
-		self.assertFalse([row for row in portal.menu if row.route == "/project" and row.enabled])
 		redirects = [(r.source, r.target) for r in frappe.get_single("Website Settings").route_redirects]
 		self.assertNotIn(("projects", "project"), redirects)
 		self.assertIn(("/old-page", "/new-page"), redirects)  # other redirects are kept
@@ -95,7 +83,6 @@ class TestPortalSetup(IntegrationTestCase):
 
 	def test_second_run_changes_nothing(self):
 		setup_client_portal()
-		portal_modified = frappe.db.get_single_value("Portal Settings", "modified")
 		website_modified = frappe.db.get_single_value("Website Settings", "modified")
 		preferences = frappe.db.count(
 			"Notification Type Preference", {"notification_type": NOTIFICATION_TYPE}
@@ -104,22 +91,11 @@ class TestPortalSetup(IntegrationTestCase):
 		setup_client_portal()
 
 		self.assert_portal_is_set_up()
-		self.assertEqual(frappe.db.get_single_value("Portal Settings", "modified"), portal_modified)
 		self.assertEqual(frappe.db.get_single_value("Website Settings", "modified"), website_modified)
 		self.assertEqual(
 			frappe.db.count("Notification Type Preference", {"notification_type": NOTIFICATION_TYPE}),
 			preferences,
 		)
-
-	def test_keeps_a_portal_home_the_site_chose(self):
-		frappe.db.set_single_value("Portal Settings", "default_portal_home", "/orders")
-		setup_client_portal()
-		self.assertEqual(frappe.db.get_single_value("Portal Settings", "default_portal_home"), "/orders")
-
-	def test_replaces_the_legacy_portal_home(self):
-		frappe.db.set_single_value("Portal Settings", "default_portal_home", "/project")
-		setup_client_portal()
-		self.assertEqual(frappe.db.get_single_value("Portal Settings", "default_portal_home"), "/projects")
 
 
 @contextmanager

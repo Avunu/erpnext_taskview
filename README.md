@@ -12,9 +12,8 @@ For license information, please see license.txt-->
 Project task tree with timers, hour budgets and a customer portal for ERPNext
 
 [![CI](https://github.com/Avunu/erpnext_taskview/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/Avunu/erpnext_taskview/actions/workflows/ci.yml)
-[![Latest release](https://img.shields.io/github/v/release/Avunu/erpnext_taskview)](https://github.com/Avunu/erpnext_taskview/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](license.txt)
-[![Frappe v16](https://img.shields.io/badge/Frappe-v16-blue)](https://github.com/frappe/frappe/tree/version-16)
+[![Frappe v17](https://img.shields.io/badge/Frappe-v17-blue)](https://github.com/frappe/frappe/tree/develop)
 [![Documentation](https://img.shields.io/badge/docs-docs.avunu.net-blue)](https://docs.avunu.net/erpnext-taskview/)
 
 <picture>
@@ -73,13 +72,13 @@ Full documentation: [docs.avunu.net/erpnext-taskview/docs/](https://docs.avunu.n
 
 ## Compatibility
 
-| Frappe | Branch       |
-| ------ | ------------ |
-| v16    | `version-16` |
+| Frappe | Branch    |
+| ------ | --------- |
+| v17    | `develop` |
 
-| Requires                                     | Version            |
-| -------------------------------------------- | ------------------ |
-| [erpnext](https://github.com/frappe/erpnext) | `>=16.0.0,<17.0.0` |
+| Requires                                     | Version                |
+| -------------------------------------------- | ---------------------- |
+| [erpnext](https://github.com/frappe/erpnext) | `>=17.0.0-dev,<18.0.0` |
 
 <!-- frappe-nix:end compatibility -->
 
@@ -88,13 +87,13 @@ Full documentation: [docs.avunu.net/erpnext-taskview/docs/](https://docs.avunu.n
 ## Installation
 
 ```bash
-bench get-app https://github.com/Avunu/erpnext_taskview --branch version-16
+bench get-app https://github.com/Avunu/erpnext_taskview --branch develop
 bench --site <site> install-app erpnext_taskview
 ```
 
 <!-- frappe-nix:end installation -->
 
-Until the first release creates the `version-16` branch, install from `develop` instead: `bench get-app https://github.com/Avunu/erpnext_taskview --branch develop`. Install it on a site that already has ERPNext.
+`develop` is for Frappe 17, which is not released yet. On Frappe 16, use `--branch version-16`. Install it on a site that already has ERPNext.
 
 `bench get-app` builds the app's assets, which include the portal. If you install from a checkout without building, run `bench build --app erpnext_taskview`: without it `/projects` has nothing to show. See [Install and upgrade](docs/install.md).
 
@@ -105,7 +104,7 @@ There is no settings page. The app works through fields on documents you already
 - **Timers:** each person who times work needs an Employee whose **User ID** is their login, read permission on the project and write permission on the task (ERPNext's **Projects User** role gives both). In **Projects Settings**, tick both **Ignore User Time Overlap** and **Ignore Employee Time Overlap**: a paused timer's time log overlaps the one that ran meanwhile, and without these ERPNext refuses the next timer on that project and the Timesheet's submission.
 - **Budgets:** set **Expected Time** on tasks and **Budgeted Hours** on projects.
 - **Portal access:** a portal user sees a project when their Contact is linked to the project's customer, when they are in the customer's **Portal Users**, or when they are in the project's **Users**. See [Giving customers access](docs/client-portal/administering-access.md).
-- **Portal set-up:** installing the app sets up the portal for you. It sets **Default Portal Home** to `/projects` (unless the site already has another one), unticks ERPNext's own `/project` row in **Portal Settings**, **Portal Menu**, and opts existing users into **Client Portal** e-mails. A site that had the app before gets the same set-up once from `bench migrate`. See [What installing sets up](docs/install.md#what-installing-sets-up).
+- **Portal set-up:** installing the app sets up the portal for you. Customers land on `/projects` after signing in, and existing users are opted into **Client Portal** e-mails. A site that had the app before gets the same set-up once from `bench migrate`. See [What installing sets up](docs/install.md#what-installing-sets-up).
 - **Choosing the Timesheet:** another app can decide which draft Timesheet a timer adds to with the `taskview_find_timesheet` hook. See [Choose which Timesheet receives time](docs/configuration.md#choose-which-timesheet-receives-time).
 
 ## How It Works

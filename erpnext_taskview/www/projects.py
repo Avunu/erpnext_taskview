@@ -16,26 +16,16 @@ from urllib.parse import quote, urlencode
 import frappe
 from frappe.core.doctype.navbar_settings.navbar_settings import get_app_logo
 from frappe.sessions import get_csrf_token
-from frappe.website.utils import get_portal_sidebar_items
 
 from erpnext_taskview.portal.access import is_staff
 
 no_cache = 1
-
-# Portal menu routes the SPA itself replaces.
-_OWN_ROUTES = {"/project", "/projects"}
 
 
 def get_boot(csrf_token: str | None = None) -> dict:
 	user = frappe.session.user
 	info = frappe.db.get_value("User", user, ["full_name", "user_image", "desk_theme"], as_dict=True) or {}
 	theme = {"Dark": "dark", "Automatic": "automatic"}.get(info.get("desk_theme") or "", "light")
-
-	portal_menu = [
-		{"title": item.get("title"), "route": item.get("route"), "target": item.get("target")}
-		for item in get_portal_sidebar_items()
-		if item.get("route") and item.get("route") not in _OWN_ROUTES
-	]
 
 	return {
 		"csrf_token": csrf_token or get_csrf_token(),
@@ -50,7 +40,6 @@ def get_boot(csrf_token: str | None = None) -> dict:
 			"logo": get_app_logo(),
 			"title": frappe.get_website_settings("app_name") or frappe.get_system_settings("app_name") or "",
 		},
-		"portal_menu": portal_menu,
 	}
 
 
@@ -77,7 +66,7 @@ def get_context(context):
 	return context
 
 
-@frappe.whitelist(methods=["POST"])
+@frappe.whitelist(methods=["POST"], allow_website_user=True)
 def get_context_for_dev() -> dict:
 	"""Boot data for the Vite dev server (``pnpm dev:portal``), developer mode only."""
 	if not frappe.conf.developer_mode:
