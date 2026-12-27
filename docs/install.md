@@ -26,12 +26,6 @@ bench get-app https://github.com/Avunu/erpnext_taskview --branch version-16
 bench --site <SITE_NAME> install-app erpnext_taskview
 ```
 
-The `version-16` branch is created by the first release. Until then, get the app from `main` instead:
-
-```bash
-bench get-app https://github.com/Avunu/erpnext_taskview --branch main
-```
-
 `bench get-app` builds the app's assets. If you install from a checkout that was not built that way, build them yourself:
 
 ```bash

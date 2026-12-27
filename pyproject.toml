@@ -17,9 +17,15 @@ build-backend = "flit_core.buildapi"
 
 [tool.frappe-nix]
 schema = 1
-profile = "github:Avunu/frappe-standards-profile/main"
+profile = "github:Avunu/frappe-standards-profile/release"
 frappe-major = 16
+integration-branch = "version-16-hotfix"
 siblings = ["erpnext"]
+
+# Merged pull requests are carried to develop, the Frappe 17 line.
+[tool.frappe-nix.ports]
+enable = true
+to = ["develop"]
 
 # docs.yml calls Avunu/site-docs' shared check. Its pin gets its own needs-review Dependabot
 # group (a person reads every bump) and skips the cooldown, as before the shared gates.
