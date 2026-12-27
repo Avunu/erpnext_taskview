@@ -3,7 +3,7 @@ title: Develop TaskView for ERPNext
 description: Set up a bench checkout, build the Vue and frappe-ui bundles, run the Python tests and JavaScript checks, and see what CI and pre-commit enforce.
 nav_title: Development
 order: 9
-updated: 2026-11-20
+updated: 2026-12-26
 ---
 
 This page is for people changing the app. [How it works](architecture.md) explains the design behind the code, and [Source and changes](../README.md#source-and-changes) says where to find what changed. The rules every Avunu Frappe app follows (managed files, gates, release flow) are in the frappe-nix [app standards documentation](https://docs.avunu.net/frappe-nix/docs/app-standards/); this page covers what is specific to this repository.
@@ -109,7 +109,7 @@ There are no JavaScript unit tests. `pnpm typecheck`, `pnpm lint` and `pnpm form
 
 ## Continuous integration
 
-`.github/workflows/ci.yml` is managed by frappe-nix (`frappe-init --sync` writes it) and runs the shared quality gates on every pull request, every push to `main` and once a day. Each gate is a check named `ci / <gate>`:
+`.github/workflows/ci.yml` is managed by frappe-nix (`frappe-init --sync` writes it) and runs the shared quality gates on every pull request, every push to `develop` or `version-16-hotfix` and once a day. Each gate is a check named `ci / <gate>`:
 
 - `ci / lint`: the pre-commit hooks below, run with prek.
 - `ci / typecheck`: `pnpm typecheck`.
@@ -122,7 +122,11 @@ Dependabot updates the dependencies in groups. `deps.yml` relocks and syncs afte
 
 ## Releases
 
-`release.yml` runs [release-please](https://github.com/googleapis/release-please) on every push to `main` and once a day. It keeps a release pull request open that bumps the version in `package.json` and `erpnext_taskview/__init__.py` and writes `CHANGELOG.md` from the conventional commits since the last release. Merging that pull request tags the release (`v` and the version, for example `v0.1.0`), publishes it on the [releases page](https://github.com/Avunu/erpnext_taskview/releases) and moves the `version-16` branch, the one the [install command](../install.md#install) names, forward to it. No release has been made yet: the manifest is at `0.0.1`.
+`develop` follows Frappe's `develop` (17) and makes no releases. `version-16-hotfix` is the Frappe 16 line, and a merged pull request on either branch is [carried to the other](https://docs.avunu.net/frappe-nix/docs/app-standards/ports/).
+
+Send a change to `develop`, unless it only applies to Frappe 16. Fixes, features and documentation are carried over once they merge; dependency and CI changes are not. A breaking change stays on `develop`. Add the `no-port` label before merging to keep a change on one branch.
+
+`release.yml` runs [release-please](https://github.com/googleapis/release-please) on every push to `version-16-hotfix` and once a day. It keeps a release pull request open that bumps the version in `package.json` and `erpnext_taskview/__init__.py` and writes `CHANGELOG.md` from the conventional commits since the last release. Merging that pull request tags the release (`v` and the version, for example `v0.1.0`), publishes it on the [releases page](https://github.com/Avunu/erpnext_taskview/releases) and moves the `version-16` branch, the one the [install command](../install.md#install) names, forward to it.
 
 Commit subjects decide the next version, so write them as conventional commits (`feat:`, `fix:`, `docs:`, `chore:`). `chore: bump` pull requests from Dependabot change `package.json`, `pnpm-lock.yaml`, `yarn.lock` and the lock files only.
 
