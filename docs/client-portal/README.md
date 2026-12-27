@@ -24,7 +24,7 @@ Two guides follow this overview:
 
 `<project>` and `<task>` are the document names, such as `PROJ-0001`. Older ERPNext links such as `/projects?project=PROJ-0001` and the old `/project` list redirect to the new portal. Someone who is not signed in is sent to the login page and brought back afterwards.
 
-The left sidebar lists the person's projects. Below them, an **Account** section carries the other portal pages your site has enabled in Portal Settings, such as orders, invoices and issues. The menu at the top of the sidebar has **My account** and **Log out**, and **Open desk** for staff. The sidebar shows your site's logo and application name, and the portal follows the person's desk theme setting (Light, Dark or Automatic).
+The left sidebar lists the person's projects. The menu at the top of the sidebar has **My account** and **Log out**, and **Open desk** for staff. The sidebar shows your site's logo and application name, and the portal follows the person's desk theme setting (Light, Dark or Automatic).
 
 ## What customers can do
 

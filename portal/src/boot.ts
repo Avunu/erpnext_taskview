@@ -12,12 +12,6 @@
 import type { FrappeResponse } from "frappe-types";
 import { reactive } from "vue";
 
-export interface PortalMenuItem {
-	title: string;
-	route: string;
-	target: string | null;
-}
-
 export interface PortalBoot {
 	csrf_token: string;
 	site_name: string;
@@ -28,7 +22,6 @@ export interface PortalBoot {
 	lang: string;
 	theme: "light" | "dark" | "automatic";
 	brand: { logo: string; title: string };
-	portal_menu: PortalMenuItem[];
 }
 
 const KEYS: (keyof PortalBoot)[] = [
@@ -41,7 +34,6 @@ const KEYS: (keyof PortalBoot)[] = [
 	"lang",
 	"theme",
 	"brand",
-	"portal_menu",
 ];
 
 export const boot = reactive({}) as PortalBoot;
@@ -60,7 +52,6 @@ export async function loadBoot(): Promise<PortalBoot> {
 		data = Object.fromEntries(KEYS.map((k) => [k, w[k]])) as Partial<PortalBoot>;
 	}
 	Object.assign(boot, {
-		portal_menu: [],
 		brand: { logo: "", title: "" },
 		...data,
 	});

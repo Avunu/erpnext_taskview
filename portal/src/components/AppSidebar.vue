@@ -24,28 +24,9 @@
 <script lang="ts">
 import { defineComponent, markRaw, type Component } from "vue";
 import { Sidebar, SidebarHeader, SidebarItem, SidebarSection } from "frappe-ui";
-import {
-	Clock,
-	ExternalLink,
-	FolderKanban,
-	LayoutDashboard,
-	LifeBuoy,
-	LogOut,
-	Receipt,
-	ShoppingCart,
-	SquareArrowOutUpRight,
-	UserRound,
-} from "lucide-vue-next";
+import { FolderKanban, LayoutDashboard, LogOut, SquareArrowOutUpRight, UserRound } from "lucide-vue-next";
 import { boot } from "../boot";
 import { projectsStore } from "../store";
-
-/** Icons for the standard ERPNext portal pages; anything else gets a link icon. */
-const PORTAL_ICONS: Record<string, Component> = {
-	"/orders": ShoppingCart,
-	"/invoices": Receipt,
-	"/issues": LifeBuoy,
-	"/timesheets": Clock,
-};
 
 /** One row of the navigation. */
 interface NavItem {
@@ -56,8 +37,7 @@ interface NavItem {
 }
 
 /**
- * Left navigation: the user's projects, then the rest of the customer portal
- * (Portal Settings menu, so Orders / Invoices / Issues stay one click away).
+ * Left navigation: the user's projects.
  */
 export default defineComponent({
 	name: "AppSidebar",
@@ -111,21 +91,6 @@ export default defineComponent({
 						})),
 					],
 				},
-				...(boot.portal_menu.length
-					? [
-							{
-								label: "Account",
-								items: boot.portal_menu.map((item) => ({
-									label: item.title,
-									icon: markRaw(PORTAL_ICONS[item.route] || ExternalLink),
-									onClick: () =>
-										item.target === "_blank"
-											? window.open(item.route, "_blank")
-											: window.location.assign(item.route),
-								})),
-							},
-						]
-					: []),
 			];
 		},
 	},

@@ -24,7 +24,7 @@ Cancelled projects are never available to a customer. A name that does not exist
 
 ## Give a customer access
 
-1. **Create the user.** Add a **User** for the client with the user type **Website User**, and give them the **Customer** role. The portal menu entry is restricted to that role.
+1. **Create the user.** Add a **User** for the client with the user type **Website User**, and give them the **Customer** role.
 2. **Link them to the customer.** Use either of these:
    - Link a **Contact** to the project's **Customer**, with the person's email on the Contact.
    - Or add the user to **Portal Users** on the Customer.
@@ -36,7 +36,7 @@ To give one person access to a single project without tying them to the customer
 > Give clients the **Website User** type. A user of type **System User** is treated as staff: they see every project their ERPNext permissions allow, they can open the desk from the portal, and what they do on the portal does not notify the team.
 
 > [!NOTE]
-> ERPNext helps with step 2. In ERPNext 16.35, saving a new row in a customer's Portal Users adds the Customer role to that user when you are a System Manager (otherwise it shows a message asking you to add the role), and links any existing Contact that matches the user's email or User Id to the customer (it does not create a Contact). The portal itself does not check roles: the rules in the table above decide access, and the Customer role only makes the **Projects** entry appear in the portal menu.
+> ERPNext helps with step 2. In ERPNext 16.35, saving a new row in a customer's Portal Users adds the Customer role to that user when you are a System Manager (otherwise it shows a message asking you to add the role), and links any existing Contact that matches the user's email or User Id to the customer (it does not create a Contact). The portal itself does not check roles: the rules in the table above decide access.
 
 ## What customers can see
 
@@ -85,7 +85,7 @@ Work down this list.
 3. Is the person linked: a Contact on that customer whose email matches the login, or a row in the customer's Portal Users, or a row in the project's Users?
 4. Is the project Cancelled?
 5. Does `/projects` open at all? If not, the assets have not been built: see [Install and upgrade](../install.md).
-6. Is the **Projects** entry missing from the portal menu? The user needs the **Customer** role.
+6. Does the person land on another page after signing in? Look for a **Home Page** on one of their Roles, which comes first.
 
 ## How access is enforced
 

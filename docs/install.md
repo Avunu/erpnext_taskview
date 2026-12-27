@@ -26,11 +26,7 @@ bench get-app https://github.com/Avunu/erpnext_taskview --branch version-16
 bench --site <SITE_NAME> install-app erpnext_taskview
 ```
 
-The `version-16` branch is created by the first release. Until then, get the app from `main` instead:
-
-```bash
-bench get-app https://github.com/Avunu/erpnext_taskview --branch main
-```
+On Frappe 17, which is not released yet, use `--branch develop` instead.
 
 `bench get-app` builds the app's assets. If you install from a checkout that was not built that way, build them yourself:
 
@@ -45,17 +41,15 @@ The build matters more than usual here. Frappe's build runs each app's `build` s
 Installing the app does these things on its own:
 
 - It adds the custom fields and property settings listed in [Configuration](configuration.md#what-the-app-adds-to-your-site), including **Budgeted Hours** on Project, and makes Task View the default list view for Task and Project.
-- It registers the `/projects` portal, a **Projects** entry in the portal menu for users with the Customer role, and a redirect from the old `/project` list to `/projects`.
+- It registers the `/projects` portal, makes it the page customers land on after signing in, and adds a redirect from the old `/project` list to `/projects`.
 - It sets up the portal in your site's settings:
 
-| Setting                                      | What the install does                                                                                                                                                                                                                                      |
-| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Client Portal** Notification Type          | Creates it, and adds it to the email preferences in every existing user's **Notification Settings**. Users created later get it by default.                                                                                                                |
-| **Portal Settings**, **Portal Menu**         | Unticks **Enabled** on ERPNext's own **Projects** row (route `/project`), so the portal menu lists **Projects** once.                                                                                                                                      |
-| **Portal Settings**, **Default Portal Home** | Sets it to `/projects`, so customers land on their projects after signing in. It does this when the field is empty or points at ERPNext's `/project`. If the site already has another Default Portal Home, the install leaves it alone; change it by hand. |
-| **Website Settings**, **Route Redirects**    | Removes a redirect from `projects` to `project` if the site has one. Other redirects stay.                                                                                                                                                                 |
+| Setting                                   | What the install does                                                                                                                       |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Client Portal** Notification Type       | Creates it, and adds it to the email preferences in every existing user's **Notification Settings**. Users created later get it by default. |
+| **Website Settings**, **Route Redirects** | Removes a redirect from `projects` to `project` if the site has one. Other redirects stay.                                                  |
 
-The install saves a setting only when it changes something, and running it again changes nothing. Afterwards the settings are yours: re-tick the `/project` row or pick another home page and later migrations leave your choice in place.
+The install saves a setting only when it changes something, and running it again changes nothing. To send customers to another page, set **Home Page** on their Role.
 
 Sites that had the app before this set-up ran at install get it once from a patch, `erpnext_taskview.patches.v1_0.setup_client_portal`, the next time `bench migrate` runs. The patch and the install run the same code. (Frappe's `install-app` marks every patch of a new app as done without running it, so on a new site the install, not the patch, does the set-up.)
 
@@ -108,7 +102,6 @@ These stay behind:
 - Frappe does not drop database columns when it deletes a custom field, so the values of **Budgeted Hours** and the timer fields stay in the database, out of sight.
 - Pins are ToDos, so each pinned task stays assigned to the person who pinned it.
 - The **Client Portal** Notification Type and the notifications it carried.
-- The portal settings the install changed: **Default Portal Home** still reads `/projects`, which no longer exists, and ERPNext's own **Projects** row in **Portal Menu** stays unticked. Change both in **Portal Settings** if customers still use the portal.
 
 ## Next
 

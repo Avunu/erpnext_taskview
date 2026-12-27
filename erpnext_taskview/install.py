@@ -10,7 +10,7 @@ from frappe.website.utils import clear_website_cache
 from erpnext_taskview.portal.notify import NOTIFICATION_TYPE
 
 PORTAL_HOME = "/projects"
-# ERPNext's own project list, which the ``/projects`` portal replaces.
+# ERPNext 16's own project list, which the ``/projects`` portal replaces.
 LEGACY_ROUTE = "/project"
 
 
@@ -36,11 +36,6 @@ def setup_client_portal() -> None:
 
 	- Create the "Client Portal" Notification Type and opt every existing user
 		into its emails (new users get it by default).
-	- Disable ERPNext's ``/project`` portal menu row: the app adds its own
-		"Projects" entry through the ``portal_menu_items`` hook, and
-		``Portal Settings.sync_menu`` only ever adds missing rows, so it stays off.
-	- Land portal users on their projects after login, unless the site already
-		chose another Default Portal Home.
 	- Drop any Website Settings redirect from ``/projects`` back to ``/project``
 		(sites used it to steer customers away from ERPNext's legacy project page,
 		which this portal replaces).
@@ -49,19 +44,6 @@ def setup_client_portal() -> None:
 	"""
 	ensure_notification_type()
 	seed_type_into_settings(NOTIFICATION_TYPE)
-
-	portal = frappe.get_single("Portal Settings")
-	changed = False
-	for row in portal.menu:
-		if _is_route(row.route, LEGACY_ROUTE) and row.enabled:
-			row.enabled = 0
-			changed = True
-	home = portal.default_portal_home
-	if not (home or "").strip() or _is_route(home, LEGACY_ROUTE):
-		portal.default_portal_home = PORTAL_HOME
-		changed = True
-	if changed:
-		portal.save(ignore_permissions=True)
 
 	website = frappe.get_single("Website Settings")
 	stale = [
@@ -74,7 +56,7 @@ def setup_client_portal() -> None:
 			website.remove(row)
 		website.save(ignore_permissions=True)
 
-	# The portal menu and the redirects are cached; frappe's website cache reset clears both.
+	# The redirects and each user's home page are cached; frappe's website cache reset clears both.
 	clear_website_cache()
 
 

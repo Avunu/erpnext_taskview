@@ -48,9 +48,10 @@ after_migrate = "erpnext_taskview.install.ensure_notification_type"
 website_route_rules = [
 	{"from_route": "/projects/<path:app_path>", "to_route": "projects"},
 ]
-portal_menu_items = [
-	{"title": "Projects", "route": "/projects", "reference_doctype": "Project", "role": "Customer"},
-]
+# Customers land on their projects after they log in. A Role's Home Page overrides this.
+get_website_user_home_page = "erpnext_taskview.portal.access.get_website_user_home_page"
+# Website Users may call only the methods that allow them: the portal's, not the desk's.
+enforce_website_user_check = True
 # ERPNext's plain project list is superseded by the portal; keep old links working.
 website_redirects = [
 	{"source": "/project", "target": "/projects", "redirect_http_status": 302},

@@ -17,9 +17,20 @@ build-backend = "flit_core.buildapi"
 
 [tool.frappe-nix]
 schema = 1
-profile = "github:Avunu/frappe-standards-profile/main"
-frappe-major = 16
+profile = "github:Avunu/frappe-standards-profile/release"
+frappe-major = 17
+frappe-branch = "develop"
+maintenance-branches = ["version-16-hotfix"]
 siblings = ["erpnext"]
+
+[tool.frappe-nix.releases]
+enable = false
+
+# Merged pull requests are carried to the Frappe 16 line, which has the releases.
+[tool.frappe-nix.ports]
+enable = true
+to = ["version-16-hotfix"]
+breaking = false
 
 # docs.yml calls Avunu/site-docs' shared check. Its pin gets its own needs-review Dependabot
 # group (a person reads every bump) and skips the cooldown, as before the shared gates.
@@ -58,8 +69,8 @@ check = "node scripts/vue-tsc.cjs --noEmit -p portal/tsconfig.json"
 # package_name = "~=1.1.0"
 
 [tool.bench.frappe-dependencies]
-frappe = ">=16.0.0,<17.0.0"
-erpnext = ">=16.0.0,<17.0.0"
+frappe = ">=17.0.0-dev,<18.0.0"
+erpnext = ">=17.0.0-dev,<18.0.0"
 
 [tool.ssort]
 # Skip sorting within TYPE_CHECKING blocks
