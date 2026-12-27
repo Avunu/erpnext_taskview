@@ -313,7 +313,7 @@ def _recent_activity(project: str, tasks: dict[str, frappe._dict], limit: int = 
 # ─────────────────────────────────────────────────────────────
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_website_user=True)
 def get_projects() -> list[dict]:
 	"""Projects the user can open, with budgets and per-column task counts."""
 	names = get_accessible_projects()
@@ -354,7 +354,7 @@ def get_projects() -> list[dict]:
 	return [_portal_project(r, budgets, counts[r.name]).model_dump() for r in rows]
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_website_user=True)
 def get_project(project: str) -> dict:
 	"""Everything the project overview, task list and board need, in one call."""
 	assert_project_access(project)
@@ -410,7 +410,7 @@ def _attachment(f: frappe._dict) -> PortalAttachment:
 	)
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_website_user=True)
 def get_task(task: str) -> dict:
 	"""Task drawer: description, ancestors, comments, time log and attachments."""
 	ref = assert_task_access(task)
@@ -561,7 +561,7 @@ def get_task(task: str) -> dict:
 # ─────────────────────────────────────────────────────────────
 
 
-@frappe.whitelist(methods=["POST"])
+@frappe.whitelist(methods=["POST"], allow_website_user=True)
 def set_task_status(task: str, status: str) -> dict:
 	"""Move a task between board columns (customers may move any leaf task)."""
 	ref = assert_task_access(task)
@@ -590,7 +590,7 @@ def set_task_status(task: str, status: str) -> dict:
 	return {"name": doc.name, "status": doc.status}
 
 
-@frappe.whitelist(methods=["POST"])
+@frappe.whitelist(methods=["POST"], allow_website_user=True)
 @rate_limit(limit=60, seconds=60 * 60)
 def create_task(
 	project: str,
@@ -655,7 +655,7 @@ def create_task(
 	return {"name": doc.name}
 
 
-@frappe.whitelist(methods=["POST"])
+@frappe.whitelist(methods=["POST"], allow_website_user=True)
 @rate_limit(limit=60, seconds=60 * 60)
 def add_comment(task: str, content: str) -> dict:
 	"""Comment on a task as the current user."""
@@ -719,7 +719,7 @@ def save_attachment(task: str, filename: str, content: bytes) -> PortalAttachmen
 	)
 
 
-@frappe.whitelist(methods=["POST"])
+@frappe.whitelist(methods=["POST"], allow_website_user=True)
 @rate_limit(limit=60, seconds=60 * 60)
 def upload_attachment() -> dict:
 	"""Multipart upload from frappe-ui's FileUploader (``file`` + ``docname`` = task)."""
@@ -748,7 +748,7 @@ def _check_file_access(file: frappe._dict) -> bool:
 	return False
 
 
-@frappe.whitelist(methods=["GET"])
+@frappe.whitelist(methods=["GET"], allow_website_user=True)
 def download_file(name: str | None = None, file_url: str | None = None) -> None:
 	"""Serve a file attached to a task / project the user can open.
 

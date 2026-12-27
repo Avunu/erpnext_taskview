@@ -2,16 +2,23 @@
 # For license information, please see license.txt
 
 import io
+from inspect import isfunction
 from unittest.mock import patch
 
 import frappe
 from frappe.desk.form.assign_to import add as assign
 from frappe.tests import IntegrationTestCase, set_user
+from frappe.website.utils import get_home_page_via_hooks
 from werkzeug.test import EnvironBuilder
 from werkzeug.wrappers import Request
 
+from erpnext_taskview.erpnext_taskview import api as desk_api
 from erpnext_taskview.portal import api
-from erpnext_taskview.portal.access import assert_task_access, get_accessible_projects
+from erpnext_taskview.portal.access import (
+	assert_task_access,
+	get_accessible_projects,
+	get_website_user_home_page,
+)
 from erpnext_taskview.portal.notify import NOTIFICATION_TYPE
 from erpnext_taskview.www import projects as projects_page
 
@@ -241,7 +248,31 @@ class TestPortal(IntegrationTestCase):
 			boot = projects_page.get_boot("token")
 		self.assertEqual(boot["user"], self.contact_user)
 		self.assertFalse(boot["is_staff"])
-		self.assertNotIn("/project", [m["route"] for m in boot["portal_menu"]])
+		self.assertNotIn("portal_menu", boot)
+
+	def test_customers_land_on_their_projects(self):
+		self.assertEqual(get_website_user_home_page(self.contact_user), "projects")
+		self.assertEqual(get_website_user_home_page(self.member), "projects")  # on a project, no customer
+		for user in ("Guest", "Administrator", make_portal_user()):
+			self.assertIsNone(get_website_user_home_page(user))
+		with set_user(self.contact_user):  # through Frappe, with ERPNext's own hook installed
+			self.assertEqual(get_home_page_via_hooks(), "projects")
+
+	def test_website_users_reach_the_portals_methods_only(self):
+		def endpoints(module):
+			return [
+				fn
+				for fn in vars(module).values()
+				if isfunction(fn) and fn.__module__ == module.__name__ and fn in frappe.whitelisted
+			]
+
+		self.assertTrue(endpoints(api) and endpoints(desk_api))
+		with set_user(self.contact_user):
+			for fn in endpoints(api):
+				frappe.is_whitelisted(fn)
+			for fn in endpoints(desk_api):
+				with self.subTest(fn.__name__), self.assertRaises(frappe.WebsiteUserNotAllowedError):
+					frappe.is_whitelisted(fn)
 
 	def test_legacy_link_redirect(self):
 		frappe.local.flags.redirect_location = None
