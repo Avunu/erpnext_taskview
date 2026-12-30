@@ -136,7 +136,7 @@ There is no settings page. The app works through fields on documents you already
 
 - Documentation: [docs.avunu.net/erpnext-taskview/](https://docs.avunu.net/erpnext-taskview/)
 - Bug reports and questions: [GitHub issues](https://github.com/Avunu/erpnext_taskview/issues)
-- E-mail: <mail@avu.nu>
+- E-mail: <mail@avunu.net>
 
 <!-- frappe-nix:end support -->
 
