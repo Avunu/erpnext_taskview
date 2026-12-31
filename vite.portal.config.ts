@@ -19,7 +19,6 @@ import { defineConfig } from "vite";
 import vue from "@vitejs/plugin-vue";
 // @ts-expect-error -- frappe-ui ships its Vite plugin as untyped JS
 import frappeui from "frappe-ui/vite";
-import tailwindcss from "tailwindcss";
 import { createRequire } from "module";
 import { resolve } from "path";
 import { fileURLToPath } from "url";
@@ -33,6 +32,10 @@ const portalRoot = resolve(__dirname, "portal");
 // (`typescript5` alias).  Same compiler instance plugin-vue loads (CJS require).
 const require = createRequire(import.meta.url);
 require("vue/compiler-sfc").registerTS(() => require("typescript5"));
+
+// Tailwind is frappe-ui's peer dependency (tailwindcss >=3.4.2 <4), not a direct one of this app,
+// so resolve its PostCSS plugin from frappe-ui's own install, the same copy frappe-ui's preset comes from.
+const tailwindcss = createRequire(import.meta.resolve("frappe-ui"))("tailwindcss");
 
 export default defineConfig({
 	root: portalRoot,
