@@ -244,9 +244,6 @@ importers:
       postcss:
         specifier: ^8.5.35
         version: 8.5.35
-      tailwindcss:
-        specifier: ^3.4.17
-        version: 3.4.19
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
