@@ -76,11 +76,11 @@
     "erpnext": {
       "flake": false,
       "locked": {
-        "lastModified": 1796821876,
-        "narHash": "sha256-dbsQqfodjG3YzPX3D/WOcIb33rXfLJXUgHvA7ds2ybs=",
+        "lastModified": 1797479145,
+        "narHash": "sha256-yY/2AkRHTenh1YwTzfoluLAwFEz2Bd4Q3/CYRYzIyzM=",
         "owner": "frappe",
         "repo": "erpnext",
-        "rev": "316a03a7b660b672b40f23c75c920128a924669e",
+        "rev": "d22758970c61af330a666f1e2720eb8ed78750c4",
         "type": "github"
       },
       "original": {
@@ -181,11 +181,11 @@
     "frappe": {
       "flake": false,
       "locked": {
-        "lastModified": 1796790486,
-        "narHash": "sha256-YZoEPKOzz7X/y87XsoW/jkPMrxs7NlmQxxoHlYCtcJ0=",
+        "lastModified": 1797933706,
+        "narHash": "sha256-BXOLJnD81KnhxojkeiRru2zjDS7Gs9d8Y+gZWpiVDnw=",
         "owner": "frappe",
         "repo": "frappe",
-        "rev": "314dec450f578db4f4cd1987b152563648b32010",
+        "rev": "1e59ebb8121933131de8bea83d58e8e6c80ac43b",
         "type": "github"
       },
       "original": {
