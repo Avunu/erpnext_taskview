@@ -5,7 +5,7 @@ app_name = "erpnext_taskview"
 app_title = "TaskView for ERPNext"
 app_publisher = "Avunu LLC"
 app_description = "Project task tree with timers, hour budgets and a customer portal for ERPNext"
-app_email = "mail@avu.nu"
+app_email = "mail@avunu.net"
 app_license = "MIT"
 
 # Frappe's About dialog takes the logo from here. not_listed keeps the app off the apps screen.
