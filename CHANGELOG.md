@@ -1,5 +1,21 @@
 # Changelog
 
+## [16.4.1](https://github.com/Avunu/erpnext_taskview/compare/v16.4.0...v16.4.1) (2027-01-02)
+
+
+### Bug Fixes
+
+* **deps:** bump Avunu/site-docs/.github/workflows/check-docs.yml ([ea71af2](https://github.com/Avunu/erpnext_taskview/commit/ea71af2dad3f37fc5e44bc0d2f25e526e660760c))
+* **deps:** bump Avunu/site-docs/.github/workflows/check-docs.yml ([4bb401d](https://github.com/Avunu/erpnext_taskview/commit/4bb401ddd46141c51480cf27962ec62235efe8f6))
+* **deps:** bump Avunu/site-docs/.github/workflows/check-docs.yml from 0.4.2 to 0.6.0 in the docs-actions group ([#200](https://github.com/Avunu/erpnext_taskview/issues/200)) ([4bb401d](https://github.com/Avunu/erpnext_taskview/commit/4bb401ddd46141c51480cf27962ec62235efe8f6))
+* **deps:** bump Avunu/site-docs/.github/workflows/check-docs.yml from 0.6.0 to 0.7.0 in the docs-actions group ([#218](https://github.com/Avunu/erpnext_taskview/issues/218)) ([ea71af2](https://github.com/Avunu/erpnext_taskview/commit/ea71af2dad3f37fc5e44bc0d2f25e526e660760c))
+* **deps:** bump https://github.com/agritheory/test_utils ([5539395](https://github.com/Avunu/erpnext_taskview/commit/55393955c15bbd3bf01b8d14517961cba8cc35c9))
+* **deps:** bump https://github.com/agritheory/test_utils from v1.31.1 to 1.31.2 in the test-utils group ([#220](https://github.com/Avunu/erpnext_taskview/issues/220)) ([5539395](https://github.com/Avunu/erpnext_taskview/commit/55393955c15bbd3bf01b8d14517961cba8cc35c9))
+* **deps:** bump the flake-inputs group across 1 directory with 3 updates ([#187](https://github.com/Avunu/erpnext_taskview/issues/187)) ([0b0b3b7](https://github.com/Avunu/erpnext_taskview/commit/0b0b3b7387b949d496ea815e16e1d1913758e93c))
+* **deps:** bump the production group across 1 directory with 2 updates ([#206](https://github.com/Avunu/erpnext_taskview/issues/206)) ([ffcb1d3](https://github.com/Avunu/erpnext_taskview/commit/ffcb1d3f11060365545230ce74e7436b8dcaf9f0))
+* **deps:** bump vue-router from 5.7.5 to 5.7.6 in the production group ([#207](https://github.com/Avunu/erpnext_taskview/issues/207)) ([67db1c0](https://github.com/Avunu/erpnext_taskview/commit/67db1c0ec4d62fd2c5bf4978a43354ad49e6ffa4))
+* **deps:** bump vue-router from 5.7.6 to 5.7.7 in the production group ([#228](https://github.com/Avunu/erpnext_taskview/issues/228)) ([bd930a6](https://github.com/Avunu/erpnext_taskview/commit/bd930a6d19023395be9fe008207fa180afd3b9e0))
+
 ## [16.4.0](https://github.com/Avunu/erpnext_taskview/compare/v16.3.1...v16.4.0) (2026-12-18)
 
 
